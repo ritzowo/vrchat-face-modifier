@@ -37,6 +37,23 @@ Add the repository as a local package from Unity Package Manager, or add a local
 }
 ```
 
+## VCC distribution
+
+This repository contains release and package-listing workflows based on VRChat's official
+VPM package template. After the repository is made public and the first release is published,
+add the following community repository URL to VCC:
+
+```text
+https://ritz101411.github.io/vrchat-face-modifier/index.json
+```
+
+NDMF must already be available to VCC. If VCC reports that `nadena.dev.ndmf` cannot be
+resolved, add the [Modular Avatar VCC repository](https://modular-avatar.nadena.dev/) first.
+
+Maintainers publish a version by updating `package.json`, merging to `main`, and manually
+running the **Build Release** workflow. The release creates VPM ZIP and UnityPackage assets.
+The **Build Repo Listing** workflow then deploys the VCC listing to GitHub Pages.
+
 ## Basic authoring flow
 
 1. Select the avatar root or one of its children.
