@@ -1,0 +1,11 @@
+{
+  "name": "Ritz101411.VRChatFaceModifier.Editor",
+  "rootNamespace": "Ritz101411.VRChatFaceModifier.Editor",
+  "references": [
+    "Ritz101411.VRChatFaceModifier"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
+

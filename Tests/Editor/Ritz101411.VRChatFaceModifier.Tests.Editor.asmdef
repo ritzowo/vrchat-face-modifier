@@ -1,0 +1,19 @@
+{
+  "name": "Ritz101411.VRChatFaceModifier.Tests.Editor",
+  "rootNamespace": "Ritz101411.VRChatFaceModifier.Tests",
+  "references": [
+    "Ritz101411.VRChatFaceModifier",
+    "Ritz101411.VRChatFaceModifier.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ]
+}
+
