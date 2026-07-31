@@ -129,6 +129,12 @@ namespace Ritz101411.VRChatFaceModifier.Editor
                     "Capture Current keeps each Source value and replaces Target with the renderer's current weight. Refresh List preserves existing edits.",
                     MessageType.None);
             }
+
+            if (GUILayout.Button("Convert Existing Renderer Edits..."))
+            {
+                serializedObject.ApplyModifiedProperties();
+                ExistingFaceEditConverterWindow.Open((FaceModifier)target);
+            }
         }
 
         private static void DrawAdjustment(SerializedProperty adjustmentProperty)

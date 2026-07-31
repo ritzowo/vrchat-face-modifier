@@ -45,6 +45,20 @@ Add the repository as a local package from Unity Package Manager, or add a local
 5. Use **Preview** and **Restore** to inspect the neutral face. The preview remains visible while selecting other objects and is restored automatically before saving or entering Play Mode.
 6. Build the avatar normally. NDMF applies the configured neutral-face delta to the renderer and every matching animation curve.
 
+## Converting an existing face edit
+
+If the face renderer was edited before adding this package:
+
+1. Add `FaceModifier` and assign the edited face renderer.
+2. Select **Convert Existing Renderer Edits...**.
+3. Confirm the automatically detected Prefab source renderer, or assign the face renderer from an unmodified avatar.
+4. Select **Analyze** and review the Source, Target, and delta values.
+5. Select **Convert to FaceModifier**.
+
+The converter stores current renderer weights as Targets, reads Sources by BlendShape name,
+and resets the renderer to the Source values. A FaceModifier preview is then applied so the
+avatar keeps its edited appearance. Unresolved BlendShapes are kept unchanged with zero delta.
+
 ## Design constraints
 
 - Preserve existing Animator Controllers and expression state machines.
