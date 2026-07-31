@@ -5,7 +5,7 @@
 - Branch from `main`.
 - Use branch names such as `feat/description`, `fix/description`, `docs/description`, `refactor/description`, or `chore/description`.
 - Write the pull request title in the same concise English format as a commit message.
-- Write the pull request description and section headings in Japanese.
+- Write pull request section headings in English and their descriptions in Japanese.
 - Keep each pull request focused on one feature, fix, or documentation change.
 - Ensure the package compiles without errors in Unity 2022.3.22f1 before submitting.
 - Run all relevant EditMode tests when the project includes tests for the changed behavior.
