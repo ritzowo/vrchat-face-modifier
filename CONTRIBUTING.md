@@ -2,14 +2,14 @@
 
 ## Pull Requests
 
-- Branch from `master`.
+- Branch from `main`.
 - Use branch names such as `feat/description`, `fix/description`, `docs/description`, `refactor/description`, or `chore/description`.
 - Keep each pull request focused on one feature, fix, or documentation change.
 - Ensure the package compiles without errors in Unity 2022.3.22f1 before submitting.
 - Run all relevant EditMode tests when the project includes tests for the changed behavior.
 - Verify build-time changes against a test avatar without modifying its source assets.
 - Do not commit generated Unity directories or files such as `Library`, `Temp`, `Logs`, or `Obj`.
-- Direct pushes to `master` are blocked; all changes go through pull requests.
+- Direct pushes to `main` are blocked; all changes go through pull requests.
 
 ## Commit Messages
 
