@@ -85,11 +85,29 @@ namespace Ritz101411.VRChatFaceModifier.Editor
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Initialize / Refresh"))
+                if (neutralAdjustmentsProperty.arraySize == 0)
                 {
-                    Synchronize(renderer);
+                    if (GUILayout.Button("Initialize"))
+                    {
+                        CaptureCurrentTargets(renderer);
+                    }
                 }
+                else
+                {
+                    if (GUILayout.Button("Capture Current"))
+                    {
+                        CaptureCurrentTargets(renderer);
+                    }
 
+                    if (GUILayout.Button("Refresh List"))
+                    {
+                        RefreshList(renderer);
+                    }
+                }
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
                 if (GUILayout.Button("Preview"))
                 {
                     serializedObject.ApplyModifiedProperties();
@@ -103,6 +121,13 @@ namespace Ritz101411.VRChatFaceModifier.Editor
                         FaceModifierPreviewSession.Restore(renderer);
                     }
                 }
+            }
+
+            if (neutralAdjustmentsProperty.arraySize > 0)
+            {
+                EditorGUILayout.HelpBox(
+                    "Capture Current keeps each Source value and replaces Target with the renderer's current weight. Refresh List preserves existing edits.",
+                    MessageType.None);
             }
         }
 
@@ -135,12 +160,24 @@ namespace Ritz101411.VRChatFaceModifier.Editor
             }
         }
 
-        private void Synchronize(SkinnedMeshRenderer renderer)
+        private void CaptureCurrentTargets(SkinnedMeshRenderer renderer)
         {
             FaceModifierPreviewSession.Restore(renderer);
 
             var modifier = (FaceModifier)target;
-            Undo.RecordObject(modifier, "Synchronize face blend shapes");
+            Undo.RecordObject(modifier, "Capture current face blend shapes");
+            modifier.ReplaceNeutralAdjustments(
+                BlendShapeAdjustmentSynchronizer.CaptureCurrentTargets(renderer, modifier.NeutralAdjustments));
+            EditorUtility.SetDirty(modifier);
+            serializedObject.Update();
+        }
+
+        private void RefreshList(SkinnedMeshRenderer renderer)
+        {
+            FaceModifierPreviewSession.Restore(renderer);
+
+            var modifier = (FaceModifier)target;
+            Undo.RecordObject(modifier, "Refresh face blend shape list");
             modifier.ReplaceNeutralAdjustments(
                 BlendShapeAdjustmentSynchronizer.Synchronize(renderer, modifier.NeutralAdjustments));
             EditorUtility.SetDirty(modifier);
