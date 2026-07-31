@@ -57,5 +57,35 @@ namespace Ritz101411.VRChatFaceModifier.Tests
             Assert.That(result.postWrapMode, Is.EqualTo(WrapMode.Loop));
             Assert.That(source.keys[0].value, Is.EqualTo(10f));
         }
+
+        [Test]
+        public void InferAnimationNeutralWeight_UsesZeroWhenCurvesAreAuthoredFromZero()
+        {
+            var result = BlendShapeValueTransform.InferAnimationNeutralWeight(
+                new[] { 0f, 0f, 0f, 20f, 50f },
+                rendererSourceNeutralWeight: 42.5f);
+
+            Assert.That(result, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void InferAnimationNeutralWeight_UsesRendererSourceWhenItDominatesCurves()
+        {
+            var result = BlendShapeValueTransform.InferAnimationNeutralWeight(
+                new[] { 0f, 100f, 100f, 100f },
+                rendererSourceNeutralWeight: 100f);
+
+            Assert.That(result, Is.EqualTo(100f));
+        }
+
+        [Test]
+        public void InferAnimationNeutralWeight_FallsBackToRendererSourceWithoutKnownBaseline()
+        {
+            var result = BlendShapeValueTransform.InferAnimationNeutralWeight(
+                new[] { 25f, 50f, 75f },
+                rendererSourceNeutralWeight: 10f);
+
+            Assert.That(result, Is.EqualTo(10f));
+        }
     }
 }
