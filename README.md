@@ -12,12 +12,13 @@ This project is under active development. The first implementation provides:
 - Name-based BlendShape adjustment data
 - Source and target neutral weights for expression-preserving delta calculations
 - Per-BlendShape additive or excluded modes
+- A GameObject menu that creates a dedicated authoring container and migrates existing settings
 - A custom inspector with temporary Scene View preview and restoration
 - NDMF build processing for renderer defaults and matching animation curves
 - EditMode tests for the neutral-delta calculation
 
-The build processor works on NDMF's generated avatar clone. It removes the `FaceModifier`
-component after processing and does not modify the source avatar, AnimationClips, or Animator Controllers.
+The build processor works on NDMF's generated avatar clone. It removes the dedicated authoring
+container after processing and does not modify the source avatar, AnimationClips, or Animator Controllers.
 
 ## Requirements
 
@@ -38,12 +39,13 @@ Add the repository as a local package from Unity Package Manager, or add a local
 
 ## Basic authoring flow
 
-1. Add `FaceModifier` to the avatar root.
-2. Assign the face `SkinnedMeshRenderer`.
-3. Select **Initialize** to capture the original neutral weights. Use **Capture Current** later to keep Source values and import the renderer's current weights as Targets, or **Refresh List** to update names without losing edits.
-4. Adjust target weights in the inspector.
-5. Use **Preview** and **Restore** to inspect the neutral face. The preview remains visible while selecting other objects and after saving. Source values are serialized during save, and the preview is restored automatically before entering Play Mode.
-6. Build the avatar normally. NDMF applies the configured neutral-face adjustment to the renderer and every matching animation curve.
+1. Select the avatar root or one of its children.
+2. Choose **GameObject > VRChat Face Modifier > Add Face Modifier**. A dedicated `VRChat Face Modifier` child object is created and selected. Existing root-level settings are moved without losing their values.
+3. Assign the face `SkinnedMeshRenderer`.
+4. Select **Initialize** to capture the original neutral weights. Use **Capture Current** later to keep Source values and import the renderer's current weights as Targets, or **Refresh List** to update names without losing edits.
+5. Adjust target weights in the inspector.
+6. Use **Preview** and **Restore** to inspect the neutral face. The preview remains visible while selecting other objects and after saving. Source values are serialized during save, and the preview is restored automatically before entering Play Mode.
+7. Build the avatar normally. NDMF applies the configured neutral-face adjustment to the renderer and every matching animation curve. The empty authoring container is removed from the generated avatar.
 
 For animated blend shapes, the build processor infers whether curves use zero or the renderer's Source value as their neutral baseline. This prevents expression animations that write absolute zero values from erasing eye and eyelash edits.
 
@@ -51,7 +53,7 @@ For animated blend shapes, the build processor infers whether curves use zero or
 
 If the face renderer was edited before adding this package:
 
-1. Add `FaceModifier` and assign the edited face renderer.
+1. Create the dedicated object from **GameObject > VRChat Face Modifier > Add Face Modifier**, then assign the edited face renderer.
 2. Select **Convert Existing Renderer Edits...**.
 3. Confirm the automatically detected Prefab source renderer, or assign the face renderer from an unmodified avatar.
 4. Select **Analyze** and review the Source, Target, and delta values.
