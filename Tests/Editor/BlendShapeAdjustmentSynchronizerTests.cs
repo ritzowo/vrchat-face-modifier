@@ -47,6 +47,40 @@ namespace Ritz101411.VRChatFaceModifier.Tests
             }
         }
 
+        [Test]
+        public void CaptureCurrentTargets_PreservesSourceAndCapturesCurrentTarget()
+        {
+            var gameObject = new GameObject("Face");
+            var mesh = CreateMeshWithBlendShapes("Brow_Thick");
+
+            try
+            {
+                var renderer = gameObject.AddComponent<SkinnedMeshRenderer>();
+                renderer.sharedMesh = mesh;
+                renderer.SetBlendShapeWeight(0, 42f);
+
+                var existing = new[]
+                {
+                    new BlendShapeAdjustment(
+                        "Brow_Thick",
+                        sourceNeutralWeight: 5f,
+                        targetNeutralWeight: 25f,
+                        BlendShapeAdjustmentMode.Excluded),
+                };
+
+                var result = BlendShapeAdjustmentSynchronizer.CaptureCurrentTargets(renderer, existing).Single();
+
+                Assert.That(result.SourceNeutralWeight, Is.EqualTo(5f));
+                Assert.That(result.TargetNeutralWeight, Is.EqualTo(42f));
+                Assert.That(result.Mode, Is.EqualTo(BlendShapeAdjustmentMode.Excluded));
+            }
+            finally
+            {
+                Object.DestroyImmediate(gameObject);
+                Object.DestroyImmediate(mesh);
+            }
+        }
+
         private static Mesh CreateMeshWithBlendShapes(params string[] names)
         {
             var mesh = new Mesh

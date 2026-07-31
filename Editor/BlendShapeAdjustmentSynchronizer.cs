@@ -9,6 +9,21 @@ namespace Ritz101411.VRChatFaceModifier.Editor
             SkinnedMeshRenderer renderer,
             IReadOnlyList<BlendShapeAdjustment> existingAdjustments)
         {
+            return Synchronize(renderer, existingAdjustments, false);
+        }
+
+        public static IReadOnlyList<BlendShapeAdjustment> CaptureCurrentTargets(
+            SkinnedMeshRenderer renderer,
+            IReadOnlyList<BlendShapeAdjustment> existingAdjustments)
+        {
+            return Synchronize(renderer, existingAdjustments, true);
+        }
+
+        private static IReadOnlyList<BlendShapeAdjustment> Synchronize(
+            SkinnedMeshRenderer renderer,
+            IReadOnlyList<BlendShapeAdjustment> existingAdjustments,
+            bool captureCurrent)
+        {
             var result = new List<BlendShapeAdjustment>();
             if (renderer == null || renderer.sharedMesh == null)
             {
@@ -31,17 +46,17 @@ namespace Ritz101411.VRChatFaceModifier.Editor
             for (var index = 0; index < mesh.blendShapeCount; index++)
             {
                 var blendShapeName = mesh.GetBlendShapeName(index);
+                var currentWeight = renderer.GetBlendShapeWeight(index);
                 if (existingByName.TryGetValue(blendShapeName, out var existing))
                 {
                     result.Add(new BlendShapeAdjustment(
                         blendShapeName,
                         existing.SourceNeutralWeight,
-                        existing.TargetNeutralWeight,
+                        captureCurrent ? currentWeight : existing.TargetNeutralWeight,
                         existing.Mode));
                     continue;
                 }
 
-                var currentWeight = renderer.GetBlendShapeWeight(index);
                 result.Add(new BlendShapeAdjustment(blendShapeName, currentWeight, currentWeight));
             }
 
@@ -49,4 +64,3 @@ namespace Ritz101411.VRChatFaceModifier.Editor
         }
     }
 }
-

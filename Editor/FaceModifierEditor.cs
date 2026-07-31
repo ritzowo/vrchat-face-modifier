@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,18 +8,11 @@ namespace Ritz101411.VRChatFaceModifier.Editor
     {
         private SerializedProperty targetRendererProperty;
         private SerializedProperty neutralAdjustmentsProperty;
-        private SkinnedMeshRenderer previewRenderer;
-        private readonly Dictionary<int, float> previewSnapshot = new Dictionary<int, float>();
 
         private void OnEnable()
         {
             targetRendererProperty = serializedObject.FindProperty("targetRenderer");
             neutralAdjustmentsProperty = serializedObject.FindProperty("neutralAdjustments");
-        }
-
-        private void OnDisable()
-        {
-            RestorePreview();
         }
 
         public override void OnInspectorGUI()
@@ -32,7 +24,7 @@ namespace Ritz101411.VRChatFaceModifier.Editor
             EditorGUILayout.PropertyField(targetRendererProperty);
             if (EditorGUI.EndChangeCheck())
             {
-                RestorePreview();
+                FaceModifierPreviewSession.Restore(previousRenderer);
                 serializedObject.ApplyModifiedProperties();
                 serializedObject.Update();
             }
@@ -52,13 +44,15 @@ namespace Ritz101411.VRChatFaceModifier.Editor
                 return;
             }
 
-            if (previousRenderer != renderer && previewRenderer != null)
-            {
-                RestorePreview();
-            }
-
             EditorGUILayout.Space();
             DrawToolbar(renderer);
+
+            if (FaceModifierPreviewSession.IsActive(renderer))
+            {
+                EditorGUILayout.HelpBox(
+                    "Preview remains active when selecting other objects. It is restored before saving or entering Play Mode.",
+                    MessageType.Info);
+            }
 
             if (neutralAdjustmentsProperty.arraySize == 0)
             {
@@ -83,7 +77,7 @@ namespace Ritz101411.VRChatFaceModifier.Editor
 
             if (valuesChanged)
             {
-                ApplyPreview(renderer);
+                ApplyPreview();
             }
         }
 
@@ -91,24 +85,49 @@ namespace Ritz101411.VRChatFaceModifier.Editor
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Initialize / Refresh"))
+                if (neutralAdjustmentsProperty.arraySize == 0)
                 {
-                    Synchronize(renderer);
+                    if (GUILayout.Button("Initialize"))
+                    {
+                        CaptureCurrentTargets(renderer);
+                    }
                 }
+                else
+                {
+                    if (GUILayout.Button("Capture Current"))
+                    {
+                        CaptureCurrentTargets(renderer);
+                    }
 
+                    if (GUILayout.Button("Refresh List"))
+                    {
+                        RefreshList(renderer);
+                    }
+                }
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
                 if (GUILayout.Button("Preview"))
                 {
                     serializedObject.ApplyModifiedProperties();
-                    ApplyPreview(renderer);
+                    ApplyPreview();
                 }
 
-                using (new EditorGUI.DisabledScope(previewRenderer == null))
+                using (new EditorGUI.DisabledScope(!FaceModifierPreviewSession.IsActive(renderer)))
                 {
                     if (GUILayout.Button("Restore"))
                     {
-                        RestorePreview();
+                        FaceModifierPreviewSession.Restore(renderer);
                     }
                 }
+            }
+
+            if (neutralAdjustmentsProperty.arraySize > 0)
+            {
+                EditorGUILayout.HelpBox(
+                    "Capture Current keeps each Source value and replaces Target with the renderer's current weight. Refresh List preserves existing edits.",
+                    MessageType.None);
             }
         }
 
@@ -141,79 +160,33 @@ namespace Ritz101411.VRChatFaceModifier.Editor
             }
         }
 
-        private void Synchronize(SkinnedMeshRenderer renderer)
+        private void CaptureCurrentTargets(SkinnedMeshRenderer renderer)
         {
-            RestorePreview();
+            FaceModifierPreviewSession.Restore(renderer);
 
             var modifier = (FaceModifier)target;
-            Undo.RecordObject(modifier, "Synchronize face blend shapes");
+            Undo.RecordObject(modifier, "Capture current face blend shapes");
+            modifier.ReplaceNeutralAdjustments(
+                BlendShapeAdjustmentSynchronizer.CaptureCurrentTargets(renderer, modifier.NeutralAdjustments));
+            EditorUtility.SetDirty(modifier);
+            serializedObject.Update();
+        }
+
+        private void RefreshList(SkinnedMeshRenderer renderer)
+        {
+            FaceModifierPreviewSession.Restore(renderer);
+
+            var modifier = (FaceModifier)target;
+            Undo.RecordObject(modifier, "Refresh face blend shape list");
             modifier.ReplaceNeutralAdjustments(
                 BlendShapeAdjustmentSynchronizer.Synchronize(renderer, modifier.NeutralAdjustments));
             EditorUtility.SetDirty(modifier);
             serializedObject.Update();
         }
 
-        private void ApplyPreview(SkinnedMeshRenderer renderer)
+        private void ApplyPreview()
         {
-            if (renderer == null || renderer.sharedMesh == null)
-            {
-                return;
-            }
-
-            if (previewRenderer != null && previewRenderer != renderer)
-            {
-                RestorePreview();
-            }
-
-            if (previewRenderer == null)
-            {
-                previewRenderer = renderer;
-                previewSnapshot.Clear();
-                for (var index = 0; index < renderer.sharedMesh.blendShapeCount; index++)
-                {
-                    previewSnapshot[index] = renderer.GetBlendShapeWeight(index);
-                }
-            }
-
-            var modifier = (FaceModifier)target;
-            foreach (var adjustment in modifier.NeutralAdjustments)
-            {
-                if (adjustment == null)
-                {
-                    continue;
-                }
-
-                var index = renderer.sharedMesh.GetBlendShapeIndex(adjustment.BlendShapeName);
-                if (index < 0)
-                {
-                    continue;
-                }
-
-                var weight = adjustment.Mode == BlendShapeAdjustmentMode.Excluded
-                    ? adjustment.SourceNeutralWeight
-                    : adjustment.TargetNeutralWeight;
-                renderer.SetBlendShapeWeight(index, weight);
-            }
-
-            SceneView.RepaintAll();
-        }
-
-        private void RestorePreview()
-        {
-            if (previewRenderer != null && previewRenderer.sharedMesh != null)
-            {
-                foreach (var pair in previewSnapshot)
-                {
-                    if (pair.Key >= 0 && pair.Key < previewRenderer.sharedMesh.blendShapeCount)
-                    {
-                        previewRenderer.SetBlendShapeWeight(pair.Key, pair.Value);
-                    }
-                }
-            }
-
-            previewSnapshot.Clear();
-            previewRenderer = null;
-            SceneView.RepaintAll();
+            FaceModifierPreviewSession.Apply((FaceModifier)target);
         }
     }
 }

@@ -2,10 +2,10 @@
   "name": "Ritz101411.VRChatFaceModifier.Editor",
   "rootNamespace": "Ritz101411.VRChatFaceModifier.Editor",
   "references": [
-    "Ritz101411.VRChatFaceModifier"
+    "Ritz101411.VRChatFaceModifier",
+    "nadena.dev.ndmf"
   ],
   "includePlatforms": [
     "Editor"
   ]
 }
-
