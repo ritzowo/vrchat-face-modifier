@@ -42,7 +42,7 @@ Add the repository as a local package from Unity Package Manager, or add a local
 2. Assign the face `SkinnedMeshRenderer`.
 3. Select **Initialize** to capture the original neutral weights. Use **Capture Current** later to keep Source values and import the renderer's current weights as Targets, or **Refresh List** to update names without losing edits.
 4. Adjust target weights in the inspector.
-5. Use **Preview** and **Restore** to inspect the neutral face. The preview remains visible while selecting other objects and is restored automatically before saving or entering Play Mode.
+5. Use **Preview** and **Restore** to inspect the neutral face. The preview remains visible while selecting other objects and after saving. Source values are serialized during save, and the preview is restored automatically before entering Play Mode.
 6. Build the avatar normally. NDMF applies the configured neutral-face delta to the renderer and every matching animation curve.
 
 ## Converting an existing face edit
