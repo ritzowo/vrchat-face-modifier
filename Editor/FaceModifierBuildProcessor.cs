@@ -25,7 +25,7 @@ namespace Ritz101411.VRChatFaceModifier.Editor
             foreach (var modifier in modifiers)
             {
                 ApplyModifier(animatorServices, modifier, processedBindings);
-                Object.DestroyImmediate(modifier);
+                FaceModifierContainerUtility.RemoveAuthoringObject(modifier);
             }
         }
 
