@@ -76,11 +76,6 @@ namespace Ritz101411.VRChatFaceModifier.Editor
             SkinnedMeshRenderer renderer,
             BlendShapeAdjustment adjustment)
         {
-            if (adjustment.Delta == 0f)
-            {
-                return;
-            }
-
             var propertyName = BlendShapePropertyPrefix + adjustment.BlendShapeName;
             var bindings = animatorServices.ObjectPathRemapper
                 .GetAllPathsForObject(renderer.gameObject)
@@ -88,7 +83,37 @@ namespace Ritz101411.VRChatFaceModifier.Editor
                 .Select(path => EditorCurveBinding.FloatCurve(
                     path,
                     typeof(SkinnedMeshRenderer),
-                    propertyName));
+                    propertyName))
+                .ToArray();
+
+            var animatedWeights = new List<float>();
+            foreach (var binding in bindings)
+            {
+                foreach (var clip in animatorServices.AnimationIndex.GetClipsForBinding(binding))
+                {
+                    var curve = clip.GetFloatCurve(binding);
+                    if (curve == null)
+                    {
+                        continue;
+                    }
+
+                    animatedWeights.AddRange(curve.keys.Select(key => key.value));
+                }
+            }
+
+            if (animatedWeights.Count == 0)
+            {
+                return;
+            }
+
+            var animationNeutralWeight = BlendShapeValueTransform.InferAnimationNeutralWeight(
+                animatedWeights,
+                adjustment.SourceNeutralWeight);
+            var animationDelta = adjustment.TargetNeutralWeight - animationNeutralWeight;
+            if (animationDelta == 0f)
+            {
+                return;
+            }
 
             foreach (var binding in bindings)
             {
@@ -101,7 +126,7 @@ namespace Ritz101411.VRChatFaceModifier.Editor
                         continue;
                     }
 
-                    var offsetCurve = BlendShapeValueTransform.CreateOffsetCurve(curve, adjustment.Delta);
+                    var offsetCurve = BlendShapeValueTransform.CreateOffsetCurve(curve, animationDelta);
                     clip.SetFloatCurve(binding, offsetCurve);
                 }
             }

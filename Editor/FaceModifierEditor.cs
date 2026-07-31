@@ -50,7 +50,7 @@ namespace Ritz101411.VRChatFaceModifier.Editor
             if (FaceModifierPreviewSession.IsActive(renderer))
             {
                 EditorGUILayout.HelpBox(
-                    "Preview remains active when selecting other objects. It is restored before saving or entering Play Mode.",
+                    "Preview remains active when selecting other objects and after saving. It is restored before entering Play Mode.",
                     MessageType.Info);
             }
 
@@ -128,6 +128,12 @@ namespace Ritz101411.VRChatFaceModifier.Editor
                 EditorGUILayout.HelpBox(
                     "Capture Current keeps each Source value and replaces Target with the renderer's current weight. Refresh List preserves existing edits.",
                     MessageType.None);
+            }
+
+            if (GUILayout.Button("Convert Existing Renderer Edits..."))
+            {
+                serializedObject.ApplyModifiedProperties();
+                ExistingFaceEditConverterWindow.Open((FaceModifier)target);
             }
         }
 

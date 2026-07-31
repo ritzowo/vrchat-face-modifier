@@ -57,6 +57,45 @@ namespace Ritz101411.VRChatFaceModifier.Tests
             }
         }
 
+        [Test]
+        public void Preview_IsRestoredForSceneSerializationAndReappliedAfterSave()
+        {
+            var gameObject = new GameObject("Avatar");
+            var mesh = CreateMeshWithBlendShape("Mouth_Laugh1");
+
+            try
+            {
+                var renderer = gameObject.AddComponent<SkinnedMeshRenderer>();
+                renderer.sharedMesh = mesh;
+                renderer.SetBlendShapeWeight(0, 10f);
+
+                var modifier = gameObject.AddComponent<FaceModifier>();
+                modifier.SetTargetRenderer(renderer);
+                modifier.ReplaceNeutralAdjustments(new[]
+                {
+                    new BlendShapeAdjustment("Mouth_Laugh1", 10f, 35f),
+                });
+
+                FaceModifierPreviewSession.Apply(modifier);
+                Assert.That(renderer.GetBlendShapeWeight(0), Is.EqualTo(35f));
+
+                FaceModifierPreviewSession.PrepareForSceneSave(gameObject.scene);
+
+                Assert.That(renderer.GetBlendShapeWeight(0), Is.EqualTo(10f));
+                Assert.That(FaceModifierPreviewSession.IsActive(renderer), Is.False);
+
+                FaceModifierPreviewSession.ReapplyAfterSceneSave(gameObject.scene);
+
+                Assert.That(renderer.GetBlendShapeWeight(0), Is.EqualTo(35f));
+                Assert.That(FaceModifierPreviewSession.IsActive(renderer), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gameObject);
+                Object.DestroyImmediate(mesh);
+            }
+        }
+
         private static Mesh CreateMeshWithBlendShape(string name)
         {
             var mesh = new Mesh

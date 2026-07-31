@@ -2,7 +2,7 @@
 
 VRChat Face Modifier is a Unity package for non-destructive neutral face adjustments. It is designed for avatars whose existing expression animations overwrite BlendShape values at runtime.
 
-The package stores the difference between the avatar's original neutral face and a user-authored neutral face. During an NDMF build, that difference is applied to existing expression curves without replacing the avatar's Animator Controller, menus, parameters, or expression logic.
+The package stores the difference between the avatar's original neutral face and a user-authored neutral face. During an NDMF build, it adjusts existing expression curves from their inferred animation-neutral baseline without replacing the avatar's Animator Controller, menus, parameters, or expression logic.
 
 ## Current status
 
@@ -42,8 +42,24 @@ Add the repository as a local package from Unity Package Manager, or add a local
 2. Assign the face `SkinnedMeshRenderer`.
 3. Select **Initialize** to capture the original neutral weights. Use **Capture Current** later to keep Source values and import the renderer's current weights as Targets, or **Refresh List** to update names without losing edits.
 4. Adjust target weights in the inspector.
-5. Use **Preview** and **Restore** to inspect the neutral face. The preview remains visible while selecting other objects and is restored automatically before saving or entering Play Mode.
-6. Build the avatar normally. NDMF applies the configured neutral-face delta to the renderer and every matching animation curve.
+5. Use **Preview** and **Restore** to inspect the neutral face. The preview remains visible while selecting other objects and after saving. Source values are serialized during save, and the preview is restored automatically before entering Play Mode.
+6. Build the avatar normally. NDMF applies the configured neutral-face adjustment to the renderer and every matching animation curve.
+
+For animated blend shapes, the build processor infers whether curves use zero or the renderer's Source value as their neutral baseline. This prevents expression animations that write absolute zero values from erasing eye and eyelash edits.
+
+## Converting an existing face edit
+
+If the face renderer was edited before adding this package:
+
+1. Add `FaceModifier` and assign the edited face renderer.
+2. Select **Convert Existing Renderer Edits...**.
+3. Confirm the automatically detected Prefab source renderer, or assign the face renderer from an unmodified avatar.
+4. Select **Analyze** and review the Source, Target, and delta values.
+5. Select **Convert to FaceModifier**.
+
+The converter stores current renderer weights as Targets, reads Sources by BlendShape name,
+and resets the renderer to the Source values. A FaceModifier preview is then applied so the
+avatar keeps its edited appearance. Unresolved BlendShapes are kept unchanged with zero delta.
 
 ## Design constraints
 
