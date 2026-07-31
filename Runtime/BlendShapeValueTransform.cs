@@ -19,6 +19,27 @@ namespace Ritz101411.VRChatFaceModifier
         {
             return animatedWeight + targetNeutralWeight - sourceNeutralWeight;
         }
+
+        public static UnityEngine.AnimationCurve CreateOffsetCurve(
+            UnityEngine.AnimationCurve source,
+            float delta)
+        {
+            if (source == null)
+            {
+                return null;
+            }
+
+            var keyframes = source.keys;
+            for (var index = 0; index < keyframes.Length; index++)
+            {
+                keyframes[index].value += delta;
+            }
+
+            return new UnityEngine.AnimationCurve(keyframes)
+            {
+                preWrapMode = source.preWrapMode,
+                postWrapMode = source.postWrapMode,
+            };
+        }
     }
 }
-

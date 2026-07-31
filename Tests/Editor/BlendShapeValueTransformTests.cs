@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Ritz101411.VRChatFaceModifier.Tests
 {
@@ -36,6 +37,25 @@ namespace Ritz101411.VRChatFaceModifier.Tests
 
             Assert.That(adjustment.Delta, Is.EqualTo(25f));
         }
+
+        [Test]
+        public void CreateOffsetCurve_OffsetsValuesAndPreservesShapeWithoutMutatingSource()
+        {
+            var source = new AnimationCurve(
+                new Keyframe(0f, 10f, 2f, 3f),
+                new Keyframe(1f, 40f, 4f, 5f));
+            source.preWrapMode = WrapMode.PingPong;
+            source.postWrapMode = WrapMode.Loop;
+
+            var result = BlendShapeValueTransform.CreateOffsetCurve(source, 7.5f);
+
+            Assert.That(result.keys[0].value, Is.EqualTo(17.5f));
+            Assert.That(result.keys[1].value, Is.EqualTo(47.5f));
+            Assert.That(result.keys[0].inTangent, Is.EqualTo(2f));
+            Assert.That(result.keys[0].outTangent, Is.EqualTo(3f));
+            Assert.That(result.preWrapMode, Is.EqualTo(WrapMode.PingPong));
+            Assert.That(result.postWrapMode, Is.EqualTo(WrapMode.Loop));
+            Assert.That(source.keys[0].value, Is.EqualTo(10f));
+        }
     }
 }
-

@@ -4,9 +4,11 @@
   "version": "0.1.0",
   "unity": "2022.3",
   "description": "Non-destructive neutral face adjustments that preserve an avatar's existing expression animations.",
+  "dependencies": {
+    "nadena.dev.ndmf": "1.14.1"
+  },
   "author": {
     "name": "RITZ101411",
     "url": "https://github.com/RITZ101411/vrchat-face-modifier"
   }
 }
-

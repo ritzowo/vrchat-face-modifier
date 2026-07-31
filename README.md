@@ -2,7 +2,7 @@
 
 VRChat Face Modifier is a Unity package for non-destructive neutral face adjustments. It is designed for avatars whose existing expression animations overwrite BlendShape values at runtime.
 
-The package stores the difference between the avatar's original neutral face and a user-authored neutral face. A later build-processing stage can apply that difference to existing expression curves without replacing the avatar's Animator Controller, menus, parameters, or expression logic.
+The package stores the difference between the avatar's original neutral face and a user-authored neutral face. During an NDMF build, that difference is applied to existing expression curves without replacing the avatar's Animator Controller, menus, parameters, or expression logic.
 
 ## Current status
 
@@ -13,9 +13,16 @@ This project is under active development. The first implementation provides:
 - Source and target neutral weights for expression-preserving delta calculations
 - Per-BlendShape additive or excluded modes
 - A custom inspector with temporary Scene View preview and restoration
+- NDMF build processing for renderer defaults and matching animation curves
 - EditMode tests for the neutral-delta calculation
 
-The package does not yet modify VRChat builds. NDMF-based build processing and AnimationClip transformation will be implemented in a separate change.
+The build processor works on NDMF's generated avatar clone. It removes the `FaceModifier`
+component after processing and does not modify the source avatar, AnimationClips, or Animator Controllers.
+
+## Requirements
+
+- Unity 2022.3
+- NDMF 1.14.1 or newer
 
 ## Installation for development
 
@@ -36,6 +43,7 @@ Add the repository as a local package from Unity Package Manager, or add a local
 3. Select **Initialize / Refresh** to capture the original neutral weights.
 4. Adjust target weights in the inspector.
 5. Use **Preview** and **Restore** to inspect the neutral face without permanently editing the renderer.
+6. Build the avatar normally. NDMF applies the configured neutral-face delta to the renderer and every matching animation curve.
 
 ## Design constraints
 
