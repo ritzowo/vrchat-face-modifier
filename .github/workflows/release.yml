@@ -1,0 +1,87 @@
+name: Build Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read Package Manifest
+        id: package
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const required = ['name', 'displayName', 'version', 'author'];
+          const missing = required.filter(key => !manifest[key]);
+          if (!manifest.author?.name || !manifest.author?.email) missing.push('author.name/email');
+          if (missing.length) throw new Error(`Missing package fields: ${missing.join(', ')}`);
+          if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(manifest.version)) {
+            throw new Error(`Invalid SemVer version: ${manifest.version}`);
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, [
+            `name=${manifest.name}`,
+            `version=${manifest.version}`,
+            `package_path=Packages/${manifest.name}`,
+            `zip_file=${manifest.name}-${manifest.version}.zip`,
+            `unity_package=${manifest.name}-${manifest.version}.unitypackage`,
+            '',
+          ].join('\n'));
+          NODE
+
+      - name: Check Version Is New
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        shell: bash
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${VERSION}" >/dev/null 2>&1; then
+            echo "Release tag ${VERSION} already exists. Update package.json first." >&2
+            exit 1
+          fi
+
+      - name: Stage Package
+        env:
+          PACKAGE_PATH: ${{ steps.package.outputs.package_path }}
+        shell: bash
+        run: |
+          mkdir -p "${PACKAGE_PATH}"
+          cp -R package.json package.json.meta README.md README.md.meta \
+            Runtime Runtime.meta Editor Editor.meta "${PACKAGE_PATH}/"
+
+      - name: Create Package Zip
+        working-directory: ${{ steps.package.outputs.package_path }}
+        run: zip -r "${{ github.workspace }}/${{ steps.package.outputs.zip_file }}" .
+
+      - name: Track Package Meta Files
+        run: find "${{ steps.package.outputs.package_path }}" -name '*.meta' > metaList
+
+      - name: Create UnityPackage
+        uses: pCYSl5EDgo/create-unitypackage@v1.2.3
+        with:
+          package-path: ${{ steps.package.outputs.unity_package }}
+          include-files: metaList
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.package.outputs.version }}
+          ZIP_FILE: ${{ steps.package.outputs.zip_file }}
+          UNITY_PACKAGE: ${{ steps.package.outputs.unity_package }}
+        shell: bash
+        run: |
+          gh release create "${VERSION}" \
+            "${ZIP_FILE}" \
+            "${UNITY_PACKAGE}" \
+            package.json \
+            --target "${GITHUB_SHA}" \
+            --title "${VERSION}" \
+            --generate-notes
